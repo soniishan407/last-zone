@@ -77,6 +77,11 @@ small{font-weight:500;color:#d8eaff}
 </div>
 <div class="actions"><button class="ctrl" id="sprint">RUN</button><button class="ctrl" id="fire">TAG</button></div>
 </div>
+  <script>
+document.getElementById('go').onclick = function() {
+  document.getElementById('start').style.display = 'none';
+};
+  </script>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 const scene=new THREE.Scene();
