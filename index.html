@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>LAST ZONE — Anime Arena</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#8fdcff;font-family:system-ui,Arial;color:#fff;touch-action:none}
+canvas{display:block}
+#hud{position:fixed;inset:0;pointer-events:none;text-shadow:0 2px 4px #17223a}
+.panel{background:#17253bd9;border:1px solid #ffffff65;border-radius:13px;padding:9px 12px;backdrop-filter:blur(5px)}
+#top{position:absolute;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;gap:8px;font-weight:800}
+#zone{position:absolute;top:78px;left:10px;font-size:13px}
+#cross{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:22px;color:#fff}
+#tip{position:absolute;bottom:154px;left:50%;transform:translateX(-50%);font-size:11px;white-space:nowrap}
+#controls{position:fixed;inset:auto 0 13px;display:flex;justify-content:space-between;align-items:end;padding:0 13px;pointer-events:none}
+.pad{display:grid;grid-template-columns:52px 52px 52px;grid-template-rows:52px 52px;gap:5px;pointer-events:auto}
+.ctrl{border:1px solid #ffffffa8;border-radius:15px;background:#17253bd9;color:white;font-size:20px;font-weight:900;touch-action:none;user-select:none;-webkit-user-select:none}
+#up{grid-column:2;grid-row:1}#left{grid-column:1;grid-row:2}#down{grid-column:2;grid-row:2}#right{grid-column:3;grid-row:2}
+.actions{display:flex;gap:8px;align-items:end;pointer-events:auto}
+#fire{width:70px;height:70px;border-radius:50%;background:#f05c78eF;font-size:14px}
+#sprint{width:56px;height:56px;border-radius:50%;font-size:11px;background:#367edbeF}
+#start{position:fixed;inset:0;background:#101a2ceF;display:grid;place-items:center;z-index:5;padding:20px}
+#card{max-width:420px;width:100%;background:#1e3150;border:1px solid #ffffff55;border-radius:20px;padding:24px;text-align:center;box-shadow:0 18px 60px #08102099}
+#go{border:0;border-radius:12px;background:#78f0c0;color:#102a36;padding:14px 22px;font-size:17px;font-weight:900;width:100%}
+#toast{position:absolute;top:50%;left:50%;transform:translate(-50%,34px);font-weight:800;color:#fff}
+small{font-weight:500;color:#d8eaff}
+</style>
+</head>
+<body>
+<div id="start"><div id="card">
+<h1 style="margin:0;font-size:40px;letter-spacing:2px">LAST ZONE</h1>
+<p style="color:#9ff5d7;font-weight:900;letter-spacing:2px">✦ ANIME 3D ARENA ✦</p>
+<p>Explore a colorful island arena in this mobile prototype.</p>
+<button id="go">ENTER ARENA</button>
+<p><small>Touch controls · Third-person camera · Solo practice</small></p>
+</div></div>
+<div id="hud">
+<div id="top"><div class="panel">LAST ZONE<br><small>SOLO PRACTICE</small></div><div class="panel">❤ <span id="hp">100</span><br>⏱ <span id="time">00:00</span></div></div>
+<div id="zone" class="panel">SAFE ZONE: 100%</div><div id="cross">+</div><div id="toast"></div>
+<div id="tip">Drag open screen to look around</div>
+</div>
+<div id="controls">
+<div class="pad">
+<button class="ctrl" id="up">▲</button><button class="ctrl" id="left">◀</button><button class="ctrl" id="down">▼</button><button class="ctrl" id="right">▶</button>
+</div>
+<div class="actions"><button class="ctrl" id="sprint">RUN</button><button class="ctrl" id="fire">TAG</button></div>
+</div>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x8fdcff);
+scene.fog=new THREE.Fog(0x8fdcff,75,190);
+const camera=new THREE.PerspectiveCamera(68,innerWidth/innerHeight,.1,300);
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.shadowMap.enabled=true;document.body.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xf3fbff,0x78945c,2.25));
+const sun=new THREE.DirectionalLight(0xfff4d9,2.8);sun.position.set(-35,55,25);sun.castShadow=true;scene.add(sun);
+const toon=c=>new THREE.MeshToonMaterial({color:c});
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(220,220),toon(0x72bd62));ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
+function block(x,y,z,sx,sy,sz,color){const m=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),toon(color));m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;scene.add(m);return m}
+function tree(x,z){const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.22,.3,1.8,7),toon(0x9a6242));trunk.position.set(x,.9,z);scene.add(trunk);const crown=new THREE.Mesh(new THREE.ConeGeometry(1.5,3.8,7),toon(0x3eaa70));crown.position.set(x,3.4,z);crown.castShadow=true;scene.add(crown)}
+for(let i=0;i<15;i++){let x=(Math.random()-.5)*100,z=(Math.random()-.5)*100;if(Math.abs(x)<12&&Math.abs(z)<12)x+=20;block(x,2,z,7,4,7,[0xffc98f,0xffa9c7,0x9bd8f5][i%3]);block(x,4.15,z,7.4,.3,7.4,0x536a9b);block(x,1.1,z+3.55,1.3,2.2,.12,0x775080)}
+for(let i=0;i<65;i++){let x=(Math.random()-.5)*180,z=(Math.random()-.5)*180;if(Math.abs(x)<17&&Math.abs(z)<17)continue;tree(x,z)}
+const ring=new THREE.Mesh(new THREE.TorusGeometry(78,.32,8,160),new THREE.MeshBasicMaterial({color:0x27c8ff}));ring.rotation.x=Math.PI/2;ring.position.y=.25;scene.add(ring);
+function avatar(){const g=new THREE.Group();const body=new THREE.Mesh(new THREE.CapsuleGeometry(.43,.85,4,8),toon(0x397ee8));body.position.y=1.25;body.castShadow=true;g.add(body);const head=new THREE.Mesh(new THREE.SphereGeometry(.34,16,12),toon(0xffd1ad));head.position.y=2.05;g.add(head);const hair=new THREE.Mesh(new THREE.SphereGeometry(.37,12,8,0,Math.PI*2,0,Math.PI*.55),toon(0x26345f));hair.position.y=2.16;g.add(hair);const pack=new THREE.Mesh(new THREE.BoxGeometry(.55,.72,.25),toon(0x385b83));pack.position.set(0,1.3,-.4);g.add(pack);scene.add(g);return g}
+const player=avatar();let yaw=0,pitch=-.15,started=0,elapsed=0;
+const pressed={up:false,down:false,left:false,right:false,sprint:false};
+function bind(id,key){const el=document.getElementById(id);const on=e=>{e.preventDefault();pressed[key]=true};const off=e=>{e.preventDefault();pressed[key]=false};el.addEventListener('pointerdown',on);['pointerup','pointercancel','pointerleave'].forEach(ev=>el.addEventListener(ev,off))}
+bind('up','up');bind('down','down');bind('left','left');bind('right','right');bind('sprint','sprint');
+let lookPointer=null,lastX=0,lastY=0;
+renderer.domElement.addEventListener('pointerdown',e=>{lookPointer=e.pointerId;lastX=e.clientX;lastY=e.clientY;renderer.domElement.setPointerCapture(e.pointerId)});
+renderer.domElement.addEventListener('pointermove',e=>{if(lookPointer!==e.pointerId)return;const dx=e.clientX-lastX,dy=e.clientY-lastY;lastX=e.clientX;lastY=e.clientY;yaw-=dx*.006;pitch=Math.max(-.5,Math.min(.3,pitch-dy*.003)});
+function endLook(e){if(lookPointer===e.pointerId)lookPointer=null}
+renderer.domElement.addEventListener('pointerup',endLook);renderer.domElement.addEventListener('pointercancel',endLook);
+document.getElementById('fire').addEventListener('pointerdown',e=>{e.preventDefault();const d=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw));const orb=new THREE.Mesh(new THREE.SphereGeometry(.18,10,8),toon(0xffe56b));orb.position.copy(player.position).add(new THREE.Vector3(0,1.45,0));scene.add(orb);let start=performance.now();const tick=()=>{orb.position.addScaledVector(d,.8);if(performance.now()-start<650)requestAnimationFrame(tick);else scene.remove(orb)};tick();toast('TAG!')});
+function toast(s){const t=document.getElementById('toast');t.textContent=s;setTimeout(()=>t.textContent='',900)}
+document.getElementById('go').onclick=()=>{document.getElementById('start').style.display='none';started=performance.now()};
+const clock=new THREE.Clock();
+function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);if(started){let f=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw)),r=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw)),move=new THREE.Vector3();if(pressed.up)move.add(f);if(pressed.down)move.sub(f);if(pressed.right)move.add(r);if(pressed.left)move.sub(r);if(move.lengthSq()){move.normalize().multiplyScalar((pressed.sprint?10:6)*dt);player.position.add(move);player.rotation.y=yaw}
+player.position.x=THREE.MathUtils.clamp(player.position.x,-105,105);player.position.z=THREE.MathUtils.clamp(player.position.z,-105,105);
+elapsed=(performance.now()-started)/1000;document.getElementById('time').textContent=String(Math.floor(elapsed/60)).padStart(2,'0')+':'+String(Math.floor(elapsed%60)).padStart(2,'0');
+let radius=Math.max(18,78-elapsed*.12);ring.scale.setScalar(radius/78);document.getElementById('zone').textContent='SAFE ZONE: '+Math.round(radius/78*100)+'%';
+}
+const target=new THREE.Vector3(player.position.x,player.position.y+2,player.position.z);const offset=new THREE.Vector3(0,2.5,6).applyAxisAngle(new THREE.Vector3(0,1,0),yaw);offset.y+=pitch*5;camera.position.lerp(target.clone().add(offset),.13);camera.lookAt(target);renderer.render(scene,camera)}
+animate();
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+</script></body></html>
